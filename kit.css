@@ -1,0 +1,306 @@
+/* Roomkit's paper, ink and two flags. Shared by the slides, the figures and the page on how it works. */
+@font-face {
+  font-family: "Noto Sans";
+  src: url("fonts/noto-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  font-display: swap;
+}
+:root {
+  --paper: #fff;
+  --bench: #f3f3f0;
+  --ink: #111;
+  --soft: #595955;
+  --rule: #dcdcd8;
+  --sun: #ffdb00;
+  --sea: #0058a3;
+  --bad: #c5000b;
+  --good: #0a7d33;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.034em;
+  line-height: 1;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid var(--sea);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--sun);
+  color: #111;
+}
+
+/* The form */
+.form {
+  --size: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  overflow: hidden;
+  color: var(--ink);
+}
+.form-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: 1.5px solid var(--ink);
+}
+.form-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 14px 16px 12px;
+  border-bottom: 1.5px solid var(--rule);
+}
+.form-tabs button,
+.form-pick button {
+  min-height: 36px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.form-tabs button:hover,
+.form-pick button:hover {
+  background: var(--bench);
+}
+.form-tabs button[aria-pressed="true"],
+.form-pick button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.form-json {
+  margin: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 18px;
+  font: 500 14px/1.62 var(--mono);
+  letter-spacing: -0.01em;
+}
+.form-json span {
+  display: block;
+  padding-left: calc(var(--in) + 2ch);
+  text-indent: -2ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 4px;
+}
+.form-json .is-new {
+  animation: form-new 1.3s ease-out;
+}
+@keyframes form-new {
+  0%,
+  45% {
+    background: var(--sun);
+  }
+  100% {
+    background: transparent;
+  }
+}
+.form-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.form-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background-color: var(--bench);
+  background-image: linear-gradient(#e8e8e3 1px, transparent 1px), linear-gradient(90deg, #e8e8e3 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.form-view svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+}
+.form-view .hit {
+  fill: var(--sun);
+  fill-opacity: 0;
+  cursor: pointer;
+  outline: none;
+  transition: fill-opacity 0.12s;
+}
+.form-view .hit:hover {
+  fill-opacity: 0.55;
+}
+.form-view .hit:focus-visible {
+  fill-opacity: 0.55;
+  stroke: var(--sea);
+  stroke-width: 1.4;
+}
+.form-facts {
+  padding: 10px 16px 0;
+  font-size: 14px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  border-top: 1.5px solid var(--rule);
+}
+.form-knobs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 8px 16px 12px;
+  min-height: 62px;
+}
+.form-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+.form-step b {
+  min-width: 1.4em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.form-step span {
+  margin-right: 2px;
+}
+.form-step button {
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 700;
+}
+.form-step button:not(:disabled):hover {
+  background: var(--sun);
+}
+.form-step button:disabled {
+  border-color: var(--rule);
+  color: #aaa;
+}
+.form-pick {
+  display: flex;
+}
+.form-coats {
+  display: flex;
+  gap: 6px;
+}
+.form-coats button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  padding: 5px;
+  border-radius: 50%;
+}
+.form-coats button::before {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 1.5px solid var(--ink);
+}
+.form-coats button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.form-pull {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  flex: 1 1 190px;
+}
+.form-pull span {
+  white-space: nowrap;
+}
+.form-pull input {
+  flex: 1;
+  min-width: 70px;
+  max-width: 220px;
+  height: 36px;
+  margin: 0;
+  accent-color: var(--sea);
+}
+.form.narrow {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "tabs" "view" "facts" "knobs" "json";
+}
+.form.narrow :is(.form-left, .form-right) {
+  display: contents;
+}
+.form.narrow .form-tabs {
+  grid-area: tabs;
+}
+.form.narrow .form-view {
+  grid-area: view;
+  height: 270px;
+}
+.form.narrow .form-facts {
+  grid-area: facts;
+}
+.form.narrow .form-knobs {
+  grid-area: knobs;
+  flex-wrap: wrap;
+  min-height: 0;
+}
+.form.narrow .form-json {
+  grid-area: json;
+  border-top: 1.5px solid var(--ink);
+  font-size: 13px;
+  padding: 14px 14px 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

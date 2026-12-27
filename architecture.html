@@ -1,1148 +1,159 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>How Roomkit works</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      :root {
-        --bg: #f4efe6;
-        --paper: #fffaf2;
-        --ink: #2a211b;
-        --muted: #7a6d62;
-        --line: #e4dccf;
-        --soft: #efe6d8;
-        --emb: #5d7a5a;
-        --llm: #9a4a2b;
-        --dec: #3f5f7f;
-        --rule: #c98a3a;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font:
-          16px/1.55 "Hanken Grotesk",
-          system-ui,
-          sans-serif;
-      }
-      main {
-        max-width: 1120px;
-        margin: 0 auto;
-        padding: 56px 24px 110px;
-      }
-      h1,
-      h2,
-      h3 {
-        font-family: "Instrument Serif", serif;
-        font-weight: 400;
-        margin: 0;
-        letter-spacing: -0.01em;
-      }
-      h1 {
-        font-size: clamp(48px, 8vw, 92px);
-        line-height: 0.95;
-      }
-      h2 {
-        font-size: 42px;
-        margin: 88px 0 10px;
-      }
-      h3 {
-        font-size: 28px;
-        line-height: 1.1;
-      }
-      .eyebrow,
-      code,
-      .mono {
-        font-family: "JetBrains Mono", monospace;
-      }
-      .eyebrow {
-        font-size: 12px;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
-      .lede {
-        font-size: 20px;
-        max-width: 720px;
-        color: #4a3f36;
-        margin: 22px 0 0;
-      }
-      .sub {
-        color: var(--muted);
-        max-width: 720px;
-        margin: 0;
-      }
-      code {
-        font-size: 0.82em;
-        background: var(--soft);
-        padding: 1px 6px;
-        border-radius: 5px;
-      }
-      .card {
-        background: var(--paper);
-        border: 1px solid var(--line);
-        border-radius: 20px;
-        padding: 24px;
-      }
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Roomkit works</title>
+<meta name="description" content="From an IKEA page to a room you can walk through: the forms, the layout, the four engines, the photos and the checks behind Roomkit.">
+<link rel="canonical" href="https://smakosh.github.io/roomkit-build-story/architecture.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://smakosh.github.io/roomkit-build-story/architecture.html">
+<meta property="og:title" content="How Roomkit works">
+<meta property="og:description" content="From an IKEA page to a room you can walk through, with the files behind every part.">
+<meta property="og:image" content="https://smakosh.github.io/roomkit-build-story/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffdb00">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header class="top"><nav class="shell" aria-label="Pages"><a class="home" href="./"><img src="img/mark.svg" alt="">roomkit</a><a href="./">Build story</a><a href="architecture.html" aria-current="page">How it works</a><a href="benchmark.html">Model benchmark</a><a href="https://github.com/smakosh/roomkit">Code</a></nav></header>
 
-      .flow {
-        display: flex;
-        align-items: stretch;
-        gap: 0;
-        margin-top: 26px;
-        overflow-x: auto;
-        padding-bottom: 4px;
-      }
-      .step {
-        flex: 1 1 0;
-        min-width: 150px;
-        background: var(--paper);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 16px 16px 18px;
-        position: relative;
-      }
-      .step b {
-        display: block;
-        font:
-          400 22px/1.1 "Instrument Serif",
-          serif;
-        margin: 8px 0 4px;
-      }
-      .step p {
-        margin: 0;
-        font-size: 13.5px;
-        color: #5a4e44;
-      }
-      .step .n {
-        display: inline-grid;
-        place-items: center;
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        background: var(--ink);
-        color: var(--paper);
-        font:
-          500 11px "JetBrains Mono",
-          monospace;
-      }
-      .step.hot {
-        border-color: var(--c, var(--ink));
-        box-shadow: inset 0 4px 0 var(--c, var(--ink));
-      }
-      .arrow {
-        flex: 0 0 34px;
-        display: grid;
-        place-items: center;
-        color: var(--muted);
-      }
-      .arrow svg {
-        width: 22px;
-        height: 22px;
-      }
-      .tag {
-        display: inline-block;
-        font:
-          500 10.5px "JetBrains Mono",
-          monospace;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        padding: 2px 8px;
-        border-radius: 999px;
-        background: var(--soft);
-        color: var(--muted);
-      }
+<div class="hero"><div class="shell">
+<h1>How Roomkit works</h1>
+<p class="lead">You answer five questions. An engine picks real IKEA pieces, the layout places them to the centimetre, and you can look at the room as a drawing, turn it in 3D or walk through it. As of December 27, 2026, with the files behind every part.</p>
+</div></div>
 
-      .shots {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 16px;
-        margin-top: 22px;
-      }
-      .shots figure {
-        margin: 0;
-      }
-      .shots img {
-        width: 100%;
-        display: block;
-        border-radius: 14px;
-        border: 1px solid var(--line);
-      }
-      .shots figcaption {
-        font-size: 13px;
-        color: var(--muted);
-        margin-top: 8px;
-      }
+<main>
+<section id="pieces"><div class="shell">
+<div class="head"><h2>Every piece starts as a form</h2>
+<p class="lead">A vision model looks at IKEA’s photo and at the drawing with measurements. It answers with a short JSON spec: how many columns, which legs, what colour. Code builds the rest, so a wrong answer can be corrected line by line.</p></div>
+<div data-form></div>
+<div class="grid">
+<div class="cell"><h3>One generator</h3><p>17 families, from cases and sofas to plants, turn a spec and the real size into named parts.</p><p class="files"><code>lib/model</code></p></div>
+<div class="cell"><h3>Three uses</h3><p>The SVG drawing, the 3D model and the build guide are made from the same parts. They can’t show three different sofas.</p><p class="files"><code>lib/model/draw.ts</code> <code>lib/three</code></p></div>
+<div class="cell"><h3>Colours for free</h3><p>4,190 designs were described once. For another 1,217 colour variants a cheaper model only changed the colours.</p><p class="files"><code>scripts/ikea/specs.ts</code></p></div>
+<div class="cell"><h3>A second opinion</h3><p>Another model puts drawing and photo side by side and scores them. Below 8 out of 10 the form goes back with a note, twice at most. The average is 7.0.</p><p class="files"><code>scripts/ikea/review.ts</code></p></div>
+</div>
+</div></section>
 
-      .grid4 {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-        gap: 14px;
-        margin-top: 22px;
-      }
-      .ing .big {
-        font:
-          400 46px/1 "Instrument Serif",
-          serif;
-      }
-      .ing p {
-        margin: 8px 0 0;
-        font-size: 14px;
-        color: #5a4e44;
-      }
-      .ing .mono {
-        font-size: 11.5px;
-        color: var(--muted);
-        margin-top: 10px;
-        display: block;
-      }
+<section class="bench" id="manuals"><div class="shell">
+<div class="duo">
+<figure><video class="boxed" src="media/manual.mp4" poster="media/manual.jpg" width="1600" height="900" muted loop playsinline preload="none" data-loop aria-label="The build guide of a KALLAX adds one yellow panel at a time"></video><figcaption>KALLAX, following IKEA’s own booklet.</figcaption></figure>
+<div>
+<h2>Build guides from the paper manual</h2>
+<ol class="run">
+<li>Each PDF becomes contact sheets of 15 pages. Pages with nothing but safety text stay out.</li>
+<li>A model gets the sheets, the numbers printed on them and the list of parts we already have.</li>
+<li>It says in which step each part appears, from which side it comes, and which screws go with it.</li>
+<li>A part it forgot goes with its neighbours, and a script makes sure every part shows up exactly once.</li>
+</ol>
+<p class="soft">4,352 products, 84,053 steps, from 1,889 different manuals. <code>scripts/ikea/manuals.ts</code> <code>scripts/ikea/assembly.ts</code> <code>lib/three/assembly.ts</code></p>
+</div>
+</div>
+</div></section>
 
-      .engine {
-        margin-top: 22px;
-        border-top: 6px solid var(--c);
-      }
-      .engine header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 12px;
-      }
-      .engine h3 {
-        color: var(--c);
-      }
-      .engine .one {
-        font-size: 17px;
-        margin: 6px 0 0;
-        max-width: 760px;
-      }
-      .engine .flow .step {
-        background: #fffdf8;
-      }
-      .facts {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .fact {
-        font:
-          500 12px "JetBrains Mono",
-          monospace;
-        padding: 5px 10px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--c) 12%, transparent);
-        color: var(--c);
-      }
-      .pros {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-        margin-top: 18px;
-      }
-      .pros div {
-        border-radius: 14px;
-        padding: 14px 16px;
-        font-size: 14px;
-      }
-      .pros .good {
-        background: #e8eee2;
-      }
-      .pros .bad {
-        background: #f5e3da;
-      }
-      .pros strong {
-        display: block;
-        font:
-          500 11px "JetBrains Mono",
-          monospace;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        margin-bottom: 4px;
-      }
-      .pros ul {
-        margin: 0;
-        padding-left: 18px;
-      }
+<section id="engines"><div class="shell">
+<div class="head"><h2>Four engines choose, one set of rules decides</h2>
+<p class="lead">They get the same brief and answer in the same shape: products with a reason for each. The code is in <code>lib/server/recommend.ts</code> and <code>lib/server/ikea.ts</code>.</p></div>
+<div class="grid wide">
+<div class="cell"><h3>Instant</h3><p>Scores every product that fits the room on style, colour, budget, reviews and what you do there. Needs no model.</p><p><b>0.7 s, $0.</b> <span class="soft">Can’t read between the lines of a note.</span></p></div>
+<div class="cell"><h3>Closest match</h3><p>Your brief becomes three vectors: use 45%, style 35%, mood 20%. The products nearest to them win.</p><p><b>7.1 s, under $0.0001.</b> <span class="soft">Matches words, so “no TV” can bring you a TV.</span></p></div>
+<div class="cell"><h3>Odds</h3><p>The buying guides are turned into questions: does this room want a floor lamp, and which one? A decision model answers all of them in one call, each with a probability.</p><p><b>0.7 s, $0.0017.</b> <span class="soft">Tells you how sure it is.</span></p></div>
+<div class="cell"><h3>Designer</h3><p>A language model sees the categories, fetches the guides it wants with a tool, then returns pieces, reasons, colours, a title and a summary.</p><p><b>24.9 s, $0.0068 with Haiku 5.5.</b> <span class="soft">The only one that gets “we have a cat”.</span></p></div>
+</div>
+<div class="grid five">
+<div class="cell"><h3>The essentials</h3><p>A living room has a sofa and a coffee table, a kitchen has a sink, a cooker and counters.</p></div>
+<div class="cell"><h3>What you do there</h3><p>“Work from home” always gets a desk. “Movie nights” always get something for the TV.</p></div>
+<div class="cell"><h3>What needs what</h3><p>A desk chair needs a desk, a hood needs a cooker, a table lamp needs something to stand on.</p></div>
+<div class="cell"><h3>Finishing touches</h3><p>Up to six main pieces, then a rug, curtains, a plant and a picture that go with them.</p></div>
+<div class="cell"><h3>Everything fits</h3><p>What finds no place is swapped for something smaller before you see it.</p></div>
+</div>
+<p class="soft">Rules: <code>lib/rules.ts</code> and <code>lib/server/fit.ts</code>. The 61 guides are Markdown files in <code>lib/furniture</code>. Which kind of model picks best was <a href="benchmark.html">tested in October</a>, on an earlier and much smaller catalog.</p>
+</div></section>
 
-      .example {
-        margin-top: 18px;
-        border: 1px dashed #d6c8b4;
-        border-radius: 14px;
-        padding: 14px 16px;
-        background: #fffdf8;
-      }
-      .example .q {
-        font:
-          500 12.5px/1.6 "JetBrains Mono",
-          monospace;
-        color: #4a3f36;
-      }
-      .example .q span {
-        color: var(--c);
-      }
+<section class="bench" id="layout"><div class="shell">
+<div class="duo">
+<figure><img src="img/groups.svg" width="940" height="614" alt="A studio apartment as a line drawing. Sofa, table, rug and TV share a yellow zone, the dining table and chairs a blue one, bed and desk each have a grey one."><figcaption>Four groups in one studio apartment.</figcaption></figure>
+<div>
+<h2>The layout works in groups</h2>
+<p>A sofa brings its table, rug and TV. Chairs go around a table, nightstands stay with the bed, and a kitchen is one run of cabinets with the sink and cooker in it.</p>
+<p>The main piece of each group is tried in every free spot along the walls. Doors stay free. Covering a window costs points, and so does a sofa too close to the TV. The cheapest spot wins and the rest of the group lines up around it. Lamps, plants, curtains and pictures come last.</p>
+<p class="soft">3,728 lines without any AI, about two milliseconds a room. <code>lib/layout</code></p>
+</div>
+</div>
+</div></section>
 
-      .rules {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 12px;
-        margin-top: 20px;
-      }
-      .rule {
-        background: var(--paper);
-        border: 1px solid var(--line);
-        border-left: 4px solid var(--rule);
-        border-radius: 12px;
-        padding: 12px 14px;
-        font-size: 14px;
-      }
-      .rule b {
-        display: block;
-        font-weight: 600;
-        margin-bottom: 2px;
-      }
+<section id="edit"><div class="shell">
+<div class="head"><h2>Your hands and your voice take the same path</h2>
+<p class="lead">Dragging, swapping and asking for something all end in the same few functions. They refuse what a home can’t hold and name every piece that found no place.</p></div>
+<div class="duo">
+<figure><video class="boxed" src="media/ask.mp4" poster="media/ask.jpg" width="1600" height="900" muted loop playsinline preload="none" data-loop aria-label="A typed request swaps the sofa and adds a plant"></video></figure>
+<ol class="run">
+<li>What you say goes to Gemini 3.8 Flash, with a list of the pieces and where they stand.</li>
+<li>It returns a sentence for you and a list of actions. There are eleven kinds, from <code>move</code> to <code>undo</code>.</li>
+<li>Code looks up the products and carries them out: <code>lib/voice.ts</code> calls <code>lib/edit.ts</code>, just like the mouse does.</li>
+<li>Undo takes back the whole request.</li>
+</ol>
+</div>
+<p class="soft">A home holds up to 12 floors and 60 rooms, and a room up to 30 products and 160 pieces. <code>lib/limits.ts</code></p>
+</div></section>
 
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 18px;
-        background: var(--paper);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        overflow: hidden;
-      }
-      th {
-        font:
-          500 11px "JetBrains Mono",
-          monospace;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--muted);
-        text-align: left;
-        padding: 12px 14px;
-        border-bottom: 1px solid var(--line);
-      }
-      td {
-        padding: 12px 14px;
-        border-bottom: 1px solid var(--line);
-        font-size: 14.5px;
-      }
-      tr:last-child td {
-        border-bottom: 0;
-      }
-      td .dot {
-        display: inline-block;
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        margin-right: 8px;
-        background: var(--c);
-      }
-      .meter {
-        display: inline-flex;
-        gap: 3px;
-      }
-      .meter i {
-        width: 14px;
-        height: 8px;
-        border-radius: 2px;
-        background: var(--line);
-      }
-      .meter i.on {
-        background: var(--ink);
-      }
+<section class="bench" id="photo"><div class="shell">
+<div class="head"><h2>The photo has a referee</h2></div>
+<div class="grid wide">
+<figure><img class="boxed" src="img/view.jpg" width="1536" height="1024" alt="The 3D view of a living room with a green sofa" loading="lazy"><figcaption>The 3D view says where everything stands.</figcaption></figure>
+<figure><img class="boxed" src="img/photo.jpg" width="1536" height="1024" alt="The generated photo of the same room" loading="lazy"><figcaption>The photo. 9 of 9 pieces match their product photo.</figcaption></figure>
+</div>
+<ol class="run">
+<li>The image model gets the 3D view as the ground truth, plus IKEA’s photo of each piece. A colour you chose yourself wins over the one in the catalog.</li>
+<li>GPT-6.1 Terra compares the pieces with their photos, six at a time.</li>
+<li>What is wrong goes back once, with the notes. The second picture is only used when it is at least as good.</li>
+<li>Pieces that couldn’t be checked are listed as such.</li>
+</ol>
+<p class="soft"><code>lib/server/render.ts</code>. Two test photos cost $0.18 and $0.24.</p>
+</div></section>
 
-      .files {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 8px 24px;
-        margin-top: 18px;
-      }
-      .files div {
-        display: grid;
-        grid-template-columns: 230px 1fr;
-        gap: 10px;
-        padding: 9px 0;
-        border-bottom: 1px solid var(--line);
-        font-size: 14px;
-      }
-      .files code {
-        background: none;
-        padding: 0;
-        font-size: 12.5px;
-      }
+<section id="homes"><div class="shell">
+<div class="head"><h2>Homes, prices and keys</h2></div>
+<div class="grid">
+<div class="cell"><h3>Saved as you go</h3><p>Every change is saved to SQLite through Drizzle. Accounts are Better Auth with email and password, Turnstile and a limit on tries.</p><p class="files"><code>lib/server/homes.ts</code> <code>lib/auth.ts</code></p></div>
+<div class="cell"><h3>A link to walk through</h3><p>A shared home opens in 3D. Its preview picture is drawn in the owner’s browser and stored with the home.</p><p class="files"><code>app/h/[slug]</code> <code>lib/preview.ts</code></p></div>
+<div class="cell"><h3>28 countries</h3><p>Each product is looked up in the search of your country’s IKEA, first by article number, then by name and size. Prices are kept for a week.</p><p class="files"><code>lib/server/localize.ts</code></p></div>
+<div class="cell"><h3>Your own key</h3><p>Models run on your LLM Gateway key. It is encrypted per account, opened for one request at a time, and never sent back to a browser.</p><p class="files"><code>lib/server/key.ts</code></p></div>
+</div>
+</div></section>
 
-      @media (max-width: 760px) {
-        .shots,
-        .pros {
-          grid-template-columns: 1fr;
-        }
-        .flow {
-          flex-direction: column;
-        }
-        .arrow {
-          transform: rotate(90deg);
-          height: 30px;
-        }
-        .files div {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-<p class="eyebrow"><a href="./" style="color:inherit">&larr; Build story</a> &middot; <a href="architecture.html" style="color:inherit">How it works</a> &middot; <a href="benchmark.html" style="color:inherit">Model benchmark</a></p>
-      <p class="eyebrow">Roomkit · architecture</p>
-      <h1>How Roomkit works</h1>
-      <p class="lede">
-        You answer five questions. One of four engines picks up to six pieces
-        from 3,063 real IKEA products. The app draws each one as an isometric
-        SVG at its real size and colour, lets you drag and rotate them, prices
-        them in your country, stacks rooms into floors, shares the home with a
-        link, and can turn that sketch into a photo. Open any room's assembly
-        guide and every piece builds itself, step by step, in 3D.
-      </p>
+<section class="bench" id="host"><div class="shell">
+<div class="head"><h2>What the host allows shaped the app</h2>
+<p class="lead">Roomkit is Next.js 16 on Ploy, which runs it on Cloudflare Workers through OpenNext. A push to <code>main</code> goes live by itself.</p></div>
+<div class="grid">
+<div class="cell"><p class="n">1 s</p><p>of CPU per request. Public pages are built ahead, and nothing is drawn on the server.</p></div>
+<div class="cell"><p class="n">50</p><p>calls to other servers per request. Prices come 40 at a time, and a photo counts its calls.</p></div>
+<div class="cell"><p class="n">0</p><p>raw connections. That ruled out Postgres, so the data lives in the host’s SQLite.</p></div>
+<div class="cell"><p class="n">1</p><p>worker per route. A file can’t count on another one having run first, and a lint rule checks that.</p></div>
+</div>
+</div></section>
 
-      <h2>The whole trip</h2>
-      <p class="sub">
-        Every request follows the same five steps. Only step 2 changes,
-        depending on the engine you pick in the header.
-      </p>
-      <div class="flow">
-        <div class="step">
-          <span class="n">1</span><b>Brief</b>
-          <p>Room, style, palette, mood, main use, budget, notes.</p>
-        </div>
-        <div class="arrow">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </div>
-        <div class="step hot" style="--c: var(--llm)">
-          <span class="n">2</span><b>Pick furniture</b>
-          <p>
-            One of four engines ranks the room's IKEA products.
-            <span class="tag">/api/design</span>
-          </p>
-        </div>
-        <div class="arrow">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </div>
-        <div class="step hot" style="--c: var(--rule)">
-          <span class="n">3</span><b>Apply rules</b>
-          <p>
-            Same safety net for every engine: essentials, hosts, one per
-            category.
-          </p>
-        </div>
-        <div class="arrow">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </div>
-        <div class="step">
-          <span class="n">4</span><b>Draw the room</b>
-          <p>Each piece is placed by type and drawn from one SVG sprite.</p>
-        </div>
-        <div class="arrow">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </div>
-        <div class="step">
-          <span class="n">5</span><b>Photo (optional)</b>
-          <p>
-            An image model renders the sketch as a real room.
-            <span class="tag">/api/render</span>
-          </p>
-        </div>
-      </div>
-      <div class="shots">
-        <figure>
-          <img
-            src="img/brief.jpg"
-            alt="The brief wizard with the engine and model picker open"
-          />
-          <figcaption>
-            Step 1: the brief, with the engine switch in the header.
-          </figcaption>
-        </figure>
-        <figure>
-          <img
-            src="img/result.jpg"
-            alt="A composed living room with product cards around it"
-          />
-          <figcaption>
-            Steps 3–4: the picks as cards around the drawn room.
-          </figcaption>
-        </figure>
-      </div>
+<section id="checks"><div class="shell">
+<div class="head"><h2>What has to be true before a push</h2></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>What it does</th><th>Fails when</th></tr></thead><tbody>
+<tr><td><code>npm run layout:audit</code></td><td data-is="Does">Furnishes 840 random rooms</td><td data-is="Fails when">Pieces overlap, block a door, stick out, float, or stand in a curtain</td></tr>
+<tr><td><code>npm run edits:audit</code></td><td data-is="Does">Makes 4,800 random edits</td><td data-is="Fails when">Something you didn’t touch moves, a copy disappears without a word, or the save is refused</td></tr>
+<tr><td><code>npm run manuals:audit</code></td><td data-is="Does">Goes through all 4,352 guides</td><td data-is="Fails when">A part is missing or added twice</td></tr>
+<tr><td><code>npm test</code></td><td data-is="Does">40 tests in a real browser, the three audits among them</td><td data-is="Fails when">Building, walking, sharing or a second finger on a phone goes wrong</td></tr>
+</tbody></table></div>
+<p class="soft">The tests talk to a stand-in for LLM Gateway, <code>e2e/gateway.mjs</code>, so they need no key and cost nothing.</p>
+</div></section>
+</main>
 
-      <h2>What every engine shares</h2>
-      <div class="grid4">
-        <div class="card ing">
-          <div class="big">2,892</div>
-          <b>IKEA products</b>
-          <p>
-            Name, type, category, styles, price, materials, real size and
-            colour, rating, IKEA link and which of the 12 rooms they belong in.
-          </p>
-          <span class="mono">data/ikea/catalog.json</span>
-        </div>
-        <div class="card ing">
-          <div class="big">47</div>
-          <b>Category guides</b>
-          <p>
-            One markdown file per furniture type: when it belongs, how to
-            choose, sizes and clearances, where it goes, budget tiers, style
-            matches, and every piece with its size and spot.
-          </p>
-          <span class="mono">lib/furniture/*.md</span>
-        </div>
-        <div class="card ing">
-          <div class="big">1 + 2,892</div>
-          <b>SVGs</b>
-          <p>
-            Free 3D models rendered into one room sprite (colours are CSS
-            variables), plus one SVG per IKEA product, stretched to its real
-            size and tinted its real colour.
-          </p>
-          <span class="mono">public/room-sprite.svg · public/ikea/</span>
-        </div>
-        <div class="card ing">
-          <div class="big">1</div>
-          <b>Gateway</b>
-          <p>
-            Every model call (text, embeddings, decisions, images) goes through
-            LLM Gateway with one key.
-          </p>
-          <span class="mono">lib/server/gateway.ts</span>
-        </div>
-      </div>
-
-      <h2>The four engines</h2>
-      <p class="sub">
-        Same input, same output (a list of product ids with a reason each). They
-        differ in how they decide.
-      </p>
-
-      <section class="card engine" style="--c: #b5653f">
-        <header>
-          <h3>Instant</h3>
-          <div class="facts">
-            <span class="fact">0 calls</span><span class="fact">~0.0s</span
-            ><span class="fact">$0</span>
-          </div>
-        </header>
-        <p class="one">
-          Score every IKEA piece for the room on the server, without calling a
-          model. The default engine, and the only one that works without a key.
-        </p>
-        <div class="flow">
-          <div class="step">
-            <span class="n">a</span><b>Pool</b>
-            <p>Every IKEA product that fits the room (1,574 for a living room).</p>
-          </div>
-          <div class="arrow">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </div>
-          <div class="step">
-            <span class="n">b</span><b>Score</b>
-            <p>Style, palette, budget, rating and main use, with a little randomness.</p>
-          </div>
-          <div class="arrow">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </div>
-          <div class="step">
-            <span class="n">c</span><b>Rank roles</b>
-            <p>Must-have pieces first; your main use and notes lift their categories.</p>
-          </div>
-          <div class="arrow">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </div>
-          <div class="step">
-            <span class="n">d</span><b>Best per role</b>
-            <p>The top piece of each role goes to the rules step.</p>
-          </div>
-        </div>
-        <div class="pros">
-          <div class="good">
-            <strong>Good at</strong>
-            <ul>
-              <li>Instant, free, no key needed</li>
-              <li>A slightly different room on each run</li>
-            </ul>
-          </div>
-          <div class="bad">
-            <strong>Weak at</strong>
-            <ul>
-              <li>Reads notes only for category names, it doesn't reason</li>
-              <li>Doesn't read the guides</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="card engine" style="--c: var(--emb)">
-        <header>
-          <h3>Embeddings</h3>
-          <div class="facts">
-            <span class="fact">1 call</span><span class="fact">~0.7s</span
-            ><span class="fact">~$0.00001</span>
-          </div>
-        </header>
-        <p class="one">
-          Turn words into numbers, then pick the products whose numbers sit
-          closest to your brief.
-        </p>
-        <div class="flow">
-          <div class="step">
-            <span class="n">a</span><b>Split the brief</b>
-            <p>Three short texts: how you'll use it, your style, the mood.</p>
-          </div>
-          <div class="arrow">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </div>
-          <div class="step">
-            <span class="n">b</span><b>Embed</b>
-            <p>
-              Each text becomes a vector. Product vectors are made once and
-              cached.
-            </p>
-          </div>
-          <div class="arrow">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </div>
-          <div class="step">
-            <span class="n">c</span><b>Score</b>
-            <p>
-              Similarity per product, weighted 45% use, 35% style, 20% mood,
-              nudged by budget.
-            </p>
-          </div>
-          <div class="arrow">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </div>
-          <div class="step">
-            <span class="n">d</span><b>Top six</b>
-            <p>Highest scores go to the rules step.</p>
-          </div>
-        </div>
-        <div class="pros">
-          <div class="good">
-            <strong>Good at</strong>
-            <ul>
-              <li>Instant and almost free</li>
-              <li>Same result every time</li>
-            </ul>
-          </div>
-          <div class="bad">
-            <strong>Weak at</strong>
-            <ul>
-              <li>
-                Can't follow “no TV” or “two siblings”: it matches words, it
-                doesn't reason
-              </li>
-              <li>Doesn't read the guides</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="card engine" style="--c: var(--llm)">
-        <header>
-          <h3>LLM (flagship or cheap flash)</h3>
-          <div class="facts">
-            <span class="fact">2 calls + tool</span
-            ><span class="fact">18–60s</span
-            ><span class="fact">$0.002–0.18</span>
-          </div>
-        </header>
-        <p class="one">
-          A language model reads only the guides it needs, then writes the room
-          like a designer would.
-        </p>
-        <div class="flow">
-          <div class="step">
-            <span class="n">a</span><b>Menu</b>
-            <p>
-              The model gets your brief and the list of categories in this room,
-              without products.
-            </p>
-          </div>
-          <div class="arrow">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </div>
-          <div class="step hot" style="--c: var(--llm)">
-            <span class="n">b</span><b>Fetch guides</b>
-            <p>
-              It calls <code>readCategoryGuide</code> for each category it
-              wants: markdown guide + products in stock.
-            </p>
-          </div>
-          <div class="arrow">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </div>
-          <div class="step">
-            <span class="n">c</span><b>Compose</b>
-            <p>
-              A second call gets those guides and returns JSON: title, summary,
-              palette, six pieces with reasons.
-            </p>
-          </div>
-        </div>
-        <div class="example" style="--c: var(--llm)">
-          <div class="q">
-            brief: japandi living room, movie nights, has a cat<br />→
-            readCategoryGuide(<span>"sofa"</span>)
-            readCategoryGuide(<span>"tv"</span>)
-            readCategoryGuide(<span>"media"</span>)
-            readCategoryGuide(<span>"rug"</span>) … <br />→ { items: [ Kobe Low
-            Sofa, Linea Media Bench, Vista 65" OLED TV, Pebble Rounded Rug, … ]
-            }
-          </div>
-        </div>
-        <div class="pros">
-          <div class="good">
-            <strong>Good at</strong>
-            <ul>
-              <li>Best rooms: understands notes, negatives and trade-offs</li>
-              <li>Writes a title, a summary, reasons and its own palette</li>
-            </ul>
-          </div>
-          <div class="bad">
-            <strong>Weak at</strong>
-            <ul>
-              <li>Slow (seconds to a minute)</li>
-              <li>Picks vary a little between runs</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="card engine" style="--c: var(--dec)">
-        <header>
-          <h3>Decision models</h3>
-          <div class="facts">
-            <span class="fact">1 call</span><span class="fact">~0.5s</span
-            ><span class="fact">~$0.0005</span>
-          </div>
-        </header>
-        <p class="one">
-          Ask the model many small typed questions at once. It answers each with
-          a probability instead of text.
-        </p>
-        <div class="flow">
-          <div class="step">
-            <span class="n">a</span><b>Write questions</b>
-            <p>
-              From the guides: a yes/no per optional category and a pick-one per
-              category.
-            </p>
-          </div>
-          <div class="arrow">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </div>
-          <div class="step hot" style="--c: var(--dec)">
-            <span class="n">b</span><b>One decision call</b>
-            <p>
-              All questions go to <code>/v1/decisions</code> together. Back come
-              probabilities.
-            </p>
-          </div>
-          <div class="arrow">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </div>
-          <div class="step">
-            <span class="n">c</span><b>Rank</b>
-            <p>
-              Categories by how likely the room wants them, then the most likely
-              piece in each.
-            </p>
-          </div>
-        </div>
-        <div class="example" style="--c: var(--dec)">
-          <div class="q">
-            want:tv → <span>0.97</span> · want:desk → <span>0.99</span> ·
-            want:wardrobe → <span>0.01</span><br />pick:sofa → Kobe Low Sofa
-            <span>0.68</span>, the other 4 sofas share the rest<br />either:bathtub|shower
-            → shower <span>0.97</span>
-          </div>
-        </div>
-        <div class="pros">
-          <div class="good">
-            <strong>Good at</strong>
-            <ul>
-              <li>
-                As fast as embeddings, but it reads the guides and reasons
-              </li>
-              <li>Same result every time; shows its confidence</li>
-            </ul>
-          </div>
-          <div class="bad">
-            <strong>Weak at</strong>
-            <ul>
-              <li>A few points below LLMs on quality</li>
-              <li>No title, summary or palette of its own</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <h2>The safety net</h2>
-      <p class="sub">
-        Whatever the engine returns passes through the same rules, so every room
-        makes sense. If a pick breaks a rule it is dropped, and the best
-        remaining piece fills the gap.
-      </p>
-      <div class="rules">
-        <div class="rule">
-          <b>Essentials first</b>Living: sofa + coffee table. Bedroom: bed +
-          nightstand. Kitchen: fridge, stove, sink. Bathroom: vanity, toilet,
-          tub or shower.
-        </div>
-        <div class="rule">
-          <b>Hosts</b>A TV needs a media unit or console. A desk chair needs a
-          desk. A hood needs a stove.
-        </div>
-        <div class="rule">
-          <b>One per category</b>No two sofas, no two rugs.
-        </div>
-        <div class="rule">
-          <b>Never both</b>A bathtub and a shower can't share one bathroom.
-        </div>
-        <div class="rule">
-          <b>4 to 6 pieces</b>Always enough to fill the room, never too many.
-        </div>
-      </div>
-      <p class="sub" style="margin-top: 14px">
-        Code: <code>lib/rules.ts</code>
-      </p>
-
-      <h2>After the picks</h2>
-      <div class="grid4">
-        <div class="card ing">
-          <b>Placement</b>
-          <p>
-            Each product has a spot type: wall, corner, centre, on a surface, on
-            the wall, or ceiling. The layout fills the room in that order and
-            sorts by depth.
-          </p>
-          <span class="mono">lib/layout.ts</span>
-        </div>
-        <div class="card ing">
-          <b>Colour and light</b>
-          <p>
-            The palette sets the sprite's CSS colours. Daylight, golden hour,
-            evening and night are overlays plus lamp glows.
-          </p>
-          <span class="mono">lib/iso.ts · room-scene.tsx</span>
-        </div>
-        <div class="card ing">
-          <b>Photo</b>
-          <p>
-            The sketch is turned into a PNG and sent with a written prompt to an
-            image model, which keeps the same layout.
-          </p>
-          <span class="mono">lib/server/render.ts</span>
-        </div>
-      </div>
-
-      <h2>Assembly guides</h2>
-      <p class="sub">
-        Added Oct 24. Each buildable piece in a room becomes an instruction
-        drawing on a turntable: parts fly in one step at a time, fittings
-        first, in the order you would fit them. The drawings use the
-        <a href="https://github.com/wheresryan22/anatomy">Anatomy</a>
-        isometric kit (MIT).
-      </p>
-      <div class="grid4">
-        <div class="card ing">
-          <b>1 · Classify</b>
-          <p>
-            The product's name, type, description, materials, colours and
-            sprite model decide what it is: sliding or hinged or glass doors,
-            how many drawers, metal or wooden legs, pedestal or four legs,
-            shell or wooden chair, padded or hard seat, loft or bunk bed,
-            chaise or straight sofa, how many lamp heads.
-          </p>
-          <span class="mono">lib/assembly.ts · caseOptions, chairStyle</span>
-        </div>
-        <div class="card ing">
-          <b>2 · Build the recipe</b>
-          <p>
-            One recipe per kind of thing turns the real size into parts
-            (convex boxes and prisms) and ordered steps with a tool and
-            fittings each: cabinets, wardrobes, dressers, KALLAX grids, metal
-            racks, TROFAST boxes, tables, drawer-unit and sit/stand desks,
-            chairs, POÄNG, sofas, beds, cribs, lamps, mirrors, carts, coat
-            stands.
-          </p>
-          <span class="mono">lib/assembly.ts · 2,632 of 3,063 products build</span>
-        </div>
-        <div class="card ing">
-          <b>3 · Pose and draw</b>
-          <p>
-            Every frame, each part's pose comes from its moves (glide, tilt,
-            swing on a hinge). Parts are shaded in four tones from their
-            facing, and painted back to front: where two outlines overlap, a
-            separating face plane decides which is in front.
-          </p>
-          <span class="mono">lib/anatomy/solid3d.ts · lib/assembly-scene.ts</span>
-        </div>
-        <div class="card ing">
-          <b>4 · Prove it</b>
-          <p>
-            <code>npm run assembly:audit</code> builds every product and checks
-            it against its own listing: door and drawer counts, sliding and
-            glass doors, racks, pedestals, chaises, lamp heads, seat finish,
-            plus bad geometry and overlapping parts. It exits non-zero on any
-            problem. A Playwright test drives the guide in the real app.
-          </p>
-          <span class="mono">scripts/assembly-audit.ts · 28 checks, 0 overlaps</span>
-        </div>
-      </div>
-      <div class="shots">
-        <figure>
-          <img
-            src="img/assembly-guide.jpg"
-            alt="The assembly guide: a HEMNES daybed on a turntable with the step list beside it"
-          />
-          <figcaption>
-            The guide: pieces on the left, the turntable, the steps with tools and fittings on the right.
-          </figcaption>
-        </figure>
-        <figure>
-          <img
-            src="img/assembly-sheet.jpg"
-            alt="Twelve IKEA pieces mid-assembly"
-          />
-          <figcaption>
-            Twelve products mid-build: each recipe matches its listing.
-          </figcaption>
-        </figure>
-      </div>
-
-      <h2>Which engine when</h2>
-      <p class="sub">
-        From the benchmark of 24 briefs, judged blind by three models. Full
-        details in the <a href="benchmark.html">benchmark report</a>. It ran on Oct 12 on the first 97-product catalog, before the IKEA
-        catalog and the Instant engine.
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Engine</th>
-            <th>Quality</th>
-            <th>Speed</th>
-            <th>Cost per room</th>
-            <th>Use it for</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <span class="dot" style="--c: var(--llm)"></span>Flagship LLM
-            </td>
-            <td>
-              <span class="meter"
-                ><i class="on"></i><i class="on"></i><i class="on"></i
-                ><i class="on"></i
-              ></span>
-              82.6
-            </td>
-            <td>~22s</td>
-            <td>~$0.09</td>
-            <td>When cost doesn't matter</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="dot" style="--c: #c98a3a"></span>Cheap flash LLM
-            </td>
-            <td>
-              <span class="meter"
-                ><i class="on"></i><i class="on"></i><i class="on"></i
-                ><i class="on"></i
-              ></span>
-              81.9
-            </td>
-            <td>~53s</td>
-            <td>~$0.01</td>
-            <td>Same quality for less, if you can wait</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="dot" style="--c: var(--dec)"></span>Decision model
-            </td>
-            <td>
-              <span class="meter"
-                ><i class="on"></i><i class="on"></i><i class="on"></i><i></i
-              ></span>
-              76.6
-            </td>
-            <td>~0.5s</td>
-            <td>~$0.0004</td>
-            <td>Instant first draft, live previews</td>
-          </tr>
-          <tr>
-            <td><span class="dot" style="--c: var(--emb)"></span>Embeddings</td>
-            <td>
-              <span class="meter"
-                ><i class="on"></i><i class="on"></i><i></i><i></i
-              ></span>
-              64.7
-            </td>
-            <td>~0.7s</td>
-            <td>~$0.00001</td>
-            <td>Simple “more like this” search</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h2>Where things live</h2>
-      <div class="files">
-        <div>
-          <code>components/wizard.tsx</code><span>The five questions</span>
-        </div>
-        <div>
-          <code>components/engine-picker.tsx</code
-          ><span>Engine and model switch</span>
-        </div>
-        <div>
-          <code>app/api/design/route.ts</code><span>Picks the engine</span>
-        </div>
-        <div>
-          <code>lib/server/recommend.ts</code><span>Embeddings, LLM and decision engines</span>
-        </div>
-        <div>
-          <code>lib/server/ikea.ts</code><span>IKEA scoring and the Instant engine</span>
-        </div>
-        <div>
-          <code>lib/server/gateway.ts</code
-          ><span>LLM Gateway clients and the decisions call</span>
-        </div>
-        <div>
-          <code>lib/furniture/*.md</code><span>The 47 category guides</span>
-        </div>
-        <div><code>lib/rules.ts</code><span>The safety net</span></div>
-        <div><code>data/ikea/catalog.json</code><span>The 3,063 IKEA products</span></div>
-        <div><code>lib/home.ts · lib/server/homes.ts</code><span>Floors, rooms, autosave and share links</span></div>
-        <div><code>lib/countries.ts · lib/server/localize.ts</code><span>Prices and links in 28 IKEA countries</span></div>
-        <div><code>lib/assembly.ts</code><span>Assembly recipes: parts and steps per product</span></div>
-        <div><code>lib/anatomy/</code><span>Anatomy iso kit, 3D solids and draw order</span></div>
-        <div><code>components/assembly/</code><span>The turntable figure and the guide dialog</span></div>
-        <div><code>scripts/assembly-audit.ts</code><span>Checks every product's build against its listing</span></div>
-        <div><code>lib/layout.ts</code><span>Where each piece goes</span></div>
-        <div>
-          <code>components/room-scene.tsx</code><span>Draws the room</span>
-        </div>
-        <div><code>app/api/render/route.ts</code><span>Photo render</span></div>
-        <div>
-          <code>bench/</code><span>Benchmark scripts, data and report</span>
-        </div>
-      </div>
-    </main>
-  </body>
+<footer class="end"><div class="shell" style="padding-block:44px;display:grid;gap:14px"><p class="lead"><a href="./">The build story in slides</a>, <a href="https://smakosh.com/blog/what-roomkit-cost">the article</a> and <a href="https://github.com/smakosh/roomkit">the code</a>.</p><p style="font-size:15px;color:#cfe2f3">Roomkit is a fan project and is not affiliated with or endorsed by Inter IKEA Systems B.V. Product names, photos and manuals are theirs.</p></div></footer>
+<script type="module" src="figures/form.js"></script>
+<script type="module">
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+const seen = new IntersectionObserver((list) => list.forEach((e) => (e.isIntersecting && !still ? e.target.play().catch(() => {}) : e.target.pause())), { threshold: 0.3 })
+document.querySelectorAll("video[data-loop]").forEach((v) => seen.observe(v))
+</script>
+</body>
 </html>

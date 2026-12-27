@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Roomkit works</title>
+<meta name="description" content="From an IKEA page to a room you can walk through: the forms, the layout, the four engines, the photos and the checks behind Roomkit.">
+<link rel="canonical" href="https://smakosh.github.io/roomkit-build-story/architecture.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://smakosh.github.io/roomkit-build-story/architecture.html">
+<meta property="og:title" content="How Roomkit works">
+<meta property="og:description" content="From an IKEA page to a room you can walk through, with the files behind every part.">
+<meta property="og:image" content="https://smakosh.github.io/roomkit-build-story/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffdb00">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header class="top"><nav class="shell" aria-label="Pages"><a class="home" href="./"><img src="img/mark.svg" alt="">roomkit</a><a href="./">Build story</a><a href="architecture.html" aria-current="page">How it works</a><a href="benchmark.html">Model benchmark</a><a href="https://github.com/smakosh/roomkit">Code</a></nav></header>
+
+<div class="hero"><div class="shell">
+<h1>How Roomkit works</h1>
+<p class="lead">You answer five questions. An engine picks real IKEA pieces, the layout places them to the centimetre, and you can look at the room as a drawing, turn it in 3D or walk through it. As of December 27, 2026, with the files behind every part.</p>
+</div></div>
+
+<main>
+<section id="pieces"><div class="shell">
+<div class="head"><h2>Every piece starts as a form</h2>
+<p class="lead">A vision model looks at IKEA’s photo and at the drawing with measurements. It answers with a short JSON spec: how many columns, which legs, what colour. Code builds the rest, so a wrong answer can be corrected line by line.</p></div>
+<div data-form></div>
+<div class="grid">
+<div class="cell"><h3>One generator</h3><p>17 families, from cases and sofas to plants, turn a spec and the real size into named parts.</p><p class="files"><code>lib/model</code></p></div>
+<div class="cell"><h3>Three uses</h3><p>The SVG drawing, the 3D model and the build guide are made from the same parts. They can’t show three different sofas.</p><p class="files"><code>lib/model/draw.ts</code> <code>lib/three</code></p></div>
+<div class="cell"><h3>Colours for free</h3><p>4,190 designs were described once. For another 1,217 colour variants a cheaper model only changed the colours.</p><p class="files"><code>scripts/ikea/specs.ts</code></p></div>
+<div class="cell"><h3>A second opinion</h3><p>Another model puts drawing and photo side by side and scores them. Below 8 out of 10 the form goes back with a note, twice at most. The average is 7.0.</p><p class="files"><code>scripts/ikea/review.ts</code></p></div>
+</div>
+</div></section>
+
+<section class="bench" id="manuals"><div class="shell">
+<div class="duo">
+<figure><video class="boxed" src="media/manual.mp4" poster="media/manual.jpg" width="1600" height="900" muted loop playsinline preload="none" data-loop aria-label="The build guide of a KALLAX adds one yellow panel at a time"></video><figcaption>KALLAX, following IKEA’s own booklet.</figcaption></figure>
+<div>
+<h2>Build guides from the paper manual</h2>
+<ol class="run">
+<li>Each PDF becomes contact sheets of 15 pages. Pages with nothing but safety text stay out.</li>
+<li>A model gets the sheets, the numbers printed on them and the list of parts we already have.</li>
+<li>It says in which step each part appears, from which side it comes, and which screws go with it.</li>
+<li>A part it forgot goes with its neighbours, and a script makes sure every part shows up exactly once.</li>
+</ol>
+<p class="soft">4,352 products, 84,053 steps, from 1,889 different manuals. <code>scripts/ikea/manuals.ts</code> <code>scripts/ikea/assembly.ts</code> <code>lib/three/assembly.ts</code></p>
+</div>
+</div>
+</div></section>
+
+<section id="engines"><div class="shell">
+<div class="head"><h2>Four engines choose, one set of rules decides</h2>
+<p class="lead">They get the same brief and answer in the same shape: products with a reason for each. The code is in <code>lib/server/recommend.ts</code> and <code>lib/server/ikea.ts</code>.</p></div>
+<div class="grid wide">
+<div class="cell"><h3>Instant</h3><p>Scores every product that fits the room on style, colour, budget, reviews and what you do there. Needs no model.</p><p><b>0.7 s, $0.</b> <span class="soft">Can’t read between the lines of a note.</span></p></div>
+<div class="cell"><h3>Closest match</h3><p>Your brief becomes three vectors: use 45%, style 35%, mood 20%. The products nearest to them win.</p><p><b>7.1 s, under $0.0001.</b> <span class="soft">Matches words, so “no TV” can bring you a TV.</span></p></div>
+<div class="cell"><h3>Odds</h3><p>The buying guides are turned into questions: does this room want a floor lamp, and which one? A decision model answers all of them in one call, each with a probability.</p><p><b>0.7 s, $0.0017.</b> <span class="soft">Tells you how sure it is.</span></p></div>
+<div class="cell"><h3>Designer</h3><p>A language model sees the categories, fetches the guides it wants with a tool, then returns pieces, reasons, colours, a title and a summary.</p><p><b>24.9 s, $0.0068 with Haiku 5.5.</b> <span class="soft">The only one that gets “we have a cat”.</span></p></div>
+</div>
+<div class="grid five">
+<div class="cell"><h3>The essentials</h3><p>A living room has a sofa and a coffee table, a kitchen has a sink, a cooker and counters.</p></div>
+<div class="cell"><h3>What you do there</h3><p>“Work from home” always gets a desk. “Movie nights” always get something for the TV.</p></div>
+<div class="cell"><h3>What needs what</h3><p>A desk chair needs a desk, a hood needs a cooker, a table lamp needs something to stand on.</p></div>
+<div class="cell"><h3>Finishing touches</h3><p>Up to six main pieces, then a rug, curtains, a plant and a picture that go with them.</p></div>
+<div class="cell"><h3>Everything fits</h3><p>What finds no place is swapped for something smaller before you see it.</p></div>
+</div>
+<p class="soft">Rules: <code>lib/rules.ts</code> and <code>lib/server/fit.ts</code>. The 61 guides are Markdown files in <code>lib/furniture</code>. Which kind of model picks best was <a href="benchmark.html">tested in October</a>, on an earlier and much smaller catalog.</p>
+</div></section>
+
+<section class="bench" id="layout"><div class="shell">
+<div class="duo">
+<figure><img src="img/groups.svg" width="940" height="614" alt="A studio apartment as a line drawing. Sofa, table, rug and TV share a yellow zone, the dining table and chairs a blue one, bed and desk each have a grey one."><figcaption>Four groups in one studio apartment.</figcaption></figure>
+<div>
+<h2>The layout works in groups</h2>
+<p>A sofa brings its table, rug and TV. Chairs go around a table, nightstands stay with the bed, and a kitchen is one run of cabinets with the sink and cooker in it.</p>
+<p>The main piece of each group is tried in every free spot along the walls. Doors stay free. Covering a window costs points, and so does a sofa too close to the TV. The cheapest spot wins and the rest of the group lines up around it. Lamps, plants, curtains and pictures come last.</p>
+<p class="soft">3,728 lines without any AI, about two milliseconds a room. <code>lib/layout</code></p>
+</div>
+</div>
+</div></section>
+
+<section id="edit"><div class="shell">
+<div class="head"><h2>Your hands and your voice take the same path</h2>
+<p class="lead">Dragging, swapping and asking for something all end in the same few functions. They refuse what a home can’t hold and name every piece that found no place.</p></div>
+<div class="duo">
+<figure><video class="boxed" src="media/ask.mp4" poster="media/ask.jpg" width="1600" height="900" muted loop playsinline preload="none" data-loop aria-label="A typed request swaps the sofa and adds a plant"></video></figure>
+<ol class="run">
+<li>What you say goes to Gemini 3.8 Flash, with a list of the pieces and where they stand.</li>
+<li>It returns a sentence for you and a list of actions. There are eleven kinds, from <code>move</code> to <code>undo</code>.</li>
+<li>Code looks up the products and carries them out: <code>lib/voice.ts</code> calls <code>lib/edit.ts</code>, just like the mouse does.</li>
+<li>Undo takes back the whole request.</li>
+</ol>
+</div>
+<p class="soft">A home holds up to 12 floors and 60 rooms, and a room up to 30 products and 160 pieces. <code>lib/limits.ts</code></p>
+</div></section>
+
+<section class="bench" id="photo"><div class="shell">
+<div class="head"><h2>The photo has a referee</h2></div>
+<div class="grid wide">
+<figure><img class="boxed" src="img/view.jpg" width="1536" height="1024" alt="The 3D view of a living room with a green sofa" loading="lazy"><figcaption>The 3D view says where everything stands.</figcaption></figure>
+<figure><img class="boxed" src="img/photo.jpg" width="1536" height="1024" alt="The generated photo of the same room" loading="lazy"><figcaption>The photo. 9 of 9 pieces match their product photo.</figcaption></figure>
+</div>
+<ol class="run">
+<li>The image model gets the 3D view as the ground truth, plus IKEA’s photo of each piece. A colour you chose yourself wins over the one in the catalog.</li>
+<li>GPT-6.1 Terra compares the pieces with their photos, six at a time.</li>
+<li>What is wrong goes back once, with the notes. The second picture is only used when it is at least as good.</li>
+<li>Pieces that couldn’t be checked are listed as such.</li>
+</ol>
+<p class="soft"><code>lib/server/render.ts</code>. Two test photos cost $0.18 and $0.24.</p>
+</div></section>
+
+<section id="homes"><div class="shell">
+<div class="head"><h2>Homes, prices and keys</h2></div>
+<div class="grid">
+<div class="cell"><h3>Saved as you go</h3><p>Every change is saved to SQLite through Drizzle. Accounts are Better Auth with email and password, Turnstile and a limit on tries.</p><p class="files"><code>lib/server/homes.ts</code> <code>lib/auth.ts</code></p></div>
+<div class="cell"><h3>A link to walk through</h3><p>A shared home opens in 3D. Its preview picture is drawn in the owner’s browser and stored with the home.</p><p class="files"><code>app/h/[slug]</code> <code>lib/preview.ts</code></p></div>
+<div class="cell"><h3>28 countries</h3><p>Each product is looked up in the search of your country’s IKEA, first by article number, then by name and size. Prices are kept for a week.</p><p class="files"><code>lib/server/localize.ts</code></p></div>
+<div class="cell"><h3>Your own key</h3><p>Models run on your LLM Gateway key. It is encrypted per account, opened for one request at a time, and never sent back to a browser.</p><p class="files"><code>lib/server/key.ts</code></p></div>
+</div>
+</div></section>
+
+<section class="bench" id="host"><div class="shell">
+<div class="head"><h2>What the host allows shaped the app</h2>
+<p class="lead">Roomkit is Next.js 16 on Ploy, which runs it on Cloudflare Workers through OpenNext. A push to <code>main</code> goes live by itself.</p></div>
+<div class="grid">
+<div class="cell"><p class="n">1 s</p><p>of CPU per request. Public pages are built ahead, and nothing is drawn on the server.</p></div>
+<div class="cell"><p class="n">50</p><p>calls to other servers per request. Prices come 40 at a time, and a photo counts its calls.</p></div>
+<div class="cell"><p class="n">0</p><p>raw connections. That ruled out Postgres, so the data lives in the host’s SQLite.</p></div>
+<div class="cell"><p class="n">1</p><p>worker per route. A file can’t count on another one having run first, and a lint rule checks that.</p></div>
+</div>
+</div></section>
+
+<section id="checks"><div class="shell">
+<div class="head"><h2>What has to be true before a push</h2></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>What it does</th><th>Fails when</th></tr></thead><tbody>
+<tr><td><code>npm run layout:audit</code></td><td data-is="Does">Furnishes 840 random rooms</td><td data-is="Fails when">Pieces overlap, block a door, stick out, float, or stand in a curtain</td></tr>
+<tr><td><code>npm run edits:audit</code></td><td data-is="Does">Makes 4,800 random edits</td><td data-is="Fails when">Something you didn’t touch moves, a copy disappears without a word, or the save is refused</td></tr>
+<tr><td><code>npm run manuals:audit</code></td><td data-is="Does">Goes through all 4,352 guides</td><td data-is="Fails when">A part is missing or added twice</td></tr>
+<tr><td><code>npm test</code></td><td data-is="Does">40 tests in a real browser, the three audits among them</td><td data-is="Fails when">Building, walking, sharing or a second finger on a phone goes wrong</td></tr>
+</tbody></table></div>
+<p class="soft">The tests talk to a stand-in for LLM Gateway, <code>e2e/gateway.mjs</code>, so they need no key and cost nothing.</p>
+</div></section>
+</main>
+
+<footer class="end"><div class="shell" style="padding-block:44px;display:grid;gap:14px"><p class="lead"><a href="./">The build story in slides</a>, <a href="https://smakosh.com/blog/what-roomkit-cost">the article</a> and <a href="https://github.com/smakosh/roomkit">the code</a>.</p><p style="font-size:15px;color:#cfe2f3">Roomkit is a fan project and is not affiliated with or endorsed by Inter IKEA Systems B.V. Product names, photos and manuals are theirs.</p></div></footer>
+<script type="module" src="figures/form.js"></script>
+<script type="module">
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+const seen = new IntersectionObserver((list) => list.forEach((e) => (e.isIntersecting && !still ? e.target.play().catch(() => {}) : e.target.pause())), { threshold: 0.3 })
+document.querySelectorAll("video[data-loop]").forEach((v) => seen.observe(v))
+</script>
+</body>
+</html>

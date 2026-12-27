@@ -1,0 +1,10 @@
+{
+  "name": "roomkit-build-story",
+  "private": true,
+  "type": "module",
+  "description": "How Roomkit was built: slides, figures and the scripts that count",
+  "scripts": {
+    "count": "python3 scripts/count.py",
+    "art": "sh scripts/art.sh"
+  }
+}

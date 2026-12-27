@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Some assembly required: how Roomkit was built</title>
+<meta name="description" content="The build story of Roomkit, a 3D room planner with 5,206 real IKEA pieces: {{TIME}} of agent work, {{TOKENS}} billion tokens and {{TOTAL0}} at API prices.">
+<link rel="canonical" href="https://smakosh.github.io/roomkit-build-story/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://smakosh.github.io/roomkit-build-story/">
+<meta property="og:title" content="Some assembly required: how Roomkit was built">
+<meta property="og:description" content="{{TIME}} of agent work, {{TOKENS}} billion tokens, {{TOTAL0}} at API prices. What it took to build a 3D room planner with 5,206 real IKEA pieces.">
+<meta property="og:image" content="https://smakosh.github.io/roomkit-build-story/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@smakosh">
+<meta name="theme-color" content="#0058a3">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="deck.css">
+<script>if (matchMedia("(max-width: 820px), (max-height: 480px), (max-aspect-ratio: 1/1)").matches) document.documentElement.classList.add("flow")</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-pencil" viewBox="0 0 48 48"><path d="M31 6l9 9-23 23-11 3 3-11ZM27 10l9 9"/></symbol>
+<symbol id="i-hex" viewBox="0 0 48 48"><path d="M14 6v28q0 6 6 6h18v-5H21q-2 0-2-2V6Z"/></symbol>
+<symbol id="i-screw" viewBox="0 0 48 48"><path d="M17 5h14l-3 5v8h-8v-8Z"/><path d="M20 18h8v20l-4 6-4-6Z"/><path d="M20 20l8 -2M20 23.4l8 -2M20 26.8l8 -2M20 30.2l8 -2M20 33.6l8 -2M20 37l8 -2"/></symbol>
+<symbol id="i-level" viewBox="0 0 48 48"><rect x="4" y="17" width="40" height="14" rx="3"/><rect x="17" y="20" width="14" height="8" rx="4"/><circle cx="24" cy="24" r="2"/></symbol>
+<symbol id="i-nail" viewBox="0 0 48 48"><path d="M16 8h16v3H16ZM22.5 11h3v26L24 42l-1.5-5Z"/></symbol>
+<symbol id="i-rail" viewBox="0 0 48 48"><path d="M5 30 39 12l4 4L9 34Z"/><path d="M9 34v4l34-18v-4"/><circle cx="16" cy="28" r="1"/><circle cx="33" cy="19" r="1"/></symbol>
+<symbol id="i-box" viewBox="0 0 48 48"><path d="M24 7 39 16v16L24 41 9 32V16Z"/><path d="M9 16l15 9 15-9M24 25v16"/></symbol>
+<symbol id="i-angle" viewBox="0 0 48 48"><path d="M12 8h9v22h17v9H12Z"/><circle cx="16.5" cy="15" r="2"/><circle cx="31" cy="34.5" r="2"/></symbol>
+</defs></svg>
+
+<main id="deck">
+
+<section class="slide sea cover" id="cover" data-title="Some assembly required"><div class="sheet">
+<div class="say">
+<h1>Some assembly <span class="yellow">required</span></h1>
+<p class="lead">How Roomkit was built, from the first prompt on October 10 to the open-source release on December 27, 2026.</p>
+<dl class="num">
+<div><dt>{{TIME}}</dt><dd>agents at work</dd></div>
+<div><dt>{{TOKENS}} billion</dt><dd>tokens, 99% from cache</dd></div>
+<div><dt>{{TOTAL0}}</dt><dd>at API prices</dd></div>
+</dl>
+</div>
+<button class="art" type="button" aria-label="Take the room apart, or put it back together"><span class="stage-art" data-inline="img/cover.svg"><img src="img/cover.svg" alt="A living room with its furniture hanging in the air" width="477" height="396"></span><span>Tap the room to take it apart</span></button>
+</div></section>
+
+<section class="slide" id="box" data-title="In the box"><div class="sheet">
+<h2>In the box</h2>
+<div class="box fill">
+<div class="bubble"><div class="ring"><svg class="line-icon" aria-hidden="true"><use href="#i-pencil"/></svg><span class="tag">{{TYPED}}×</span></div><p>messages typed, one for every {{PER}} minutes of agent work</p></div>
+<div class="bubble"><div class="ring"><svg class="line-icon" aria-hidden="true"><use href="#i-hex"/></svg><span class="tag">{{CALLS}}×</span></div><p>tool calls by the agents</p></div>
+<div class="bubble"><div class="ring"><svg class="line-icon" aria-hidden="true"><use href="#i-screw"/></svg><span class="tag">{{TOKENS}}B</span></div><p>tokens read, and {{OUT}} million written</p></div>
+<div class="bubble"><div class="ring"><svg class="line-icon" aria-hidden="true"><use href="#i-level"/></svg><span class="tag">{{REVIEWS}}×</span></div><p>reviews by a second agent, {{BACK}} of them sent back</p></div>
+<div class="bubble"><div class="ring"><svg class="line-icon" aria-hidden="true"><use href="#i-nail"/></svg><span class="tag">96×</span></div><p>commits</p></div>
+<div class="bubble"><div class="ring"><svg class="line-icon" aria-hidden="true"><use href="#i-rail"/></svg><span class="tag">42,959</span></div><p>lines of TypeScript and CSS</p></div>
+<div class="bubble"><div class="ring"><svg class="line-icon" aria-hidden="true"><use href="#i-box"/></svg><span class="tag">5,206×</span></div><p>IKEA products, 4,352 with a build guide</p></div>
+<div class="bubble"><div class="ring"><svg class="line-icon" aria-hidden="true"><use href="#i-angle"/></svg><span class="tag">40×</span></div><p>tests in a real browser</p></div>
+</div>
+</div></section>
+
+<section class="slide sun film" id="film" data-title="The app in 78 seconds"><div class="sheet">
+<div class="top"><h2>The app in 78 seconds</h2><p class="small soft">Filmed in the real app and cut by the same agent.<br>Music: “Meatball Parade” by Kevin MacLeod, CC BY 4.0</p></div>
+<div class="frame"><video src="media/film.mp4" poster="media/film.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="The Roomkit film: Furnish first, carry later"></video></div>
+</div></section>
+
+<section class="slide steps" id="steps" data-title="Eight steps"><div class="sheet">
+<h2>Built in eight steps</h2>
+<div class="panels fill">{{PANELS}}</div>
+</div></section>
+
+<section class="slide" id="before" data-title="October and December"><div class="sheet">
+<h2>October stretched stock models. December looked at the photo.</h2>
+<div class="compare wide-only">{{WIDE}}</div>
+<div class="compare tall-only">{{TALL}}</div>
+<p class="small soft">Same products, same sizes. The first version took the closest of 140 free 3D models and stretched it to size. Photos and names belong to IKEA.</p>
+</div></section>
+
+<section class="slide bench" id="form" data-title="The model fills in a form"><div class="sheet">
+<h2>The model never draws. It fills in a form.</h2>
+<p class="lead">A vision model gets the product photo and IKEA’s drawing with measurements, and returns something like this. The same code as in the app turns it into furniture. Click a compartment.</p>
+<div data-form></div>
+</div></section>
+
+<section class="slide" id="line" data-title="From listing to furniture"><div class="sheet">
+<h2>25,961 listings in, 5,206 pieces out</h2>
+<div class="line fill">
+<div class="stop"><div class="pic"><img src="img/line/photo.webp" alt="IKEA’s photo of a KALLAX TV unit" loading="lazy"></div><h3><b>1</b>Fetch</h3><p>25,961 listings from IKEA’s search, everything that looks like furniture.</p><span class="tag none">$0</span></div>
+<div class="stop"><div class="pic">{{SIZE}}</div><h3><b>2</b>Sort</h3><p>5,407 stay, in 56 kinds. Sizes come from the product pages.</p><span class="tag none">$0</span></div>
+<div class="stop"><div class="pic"><code class="mini"><i>"family": "case"</i><i>"panel": 3.8</i><i>"split": "cols"</i><i>"cells": ["open", …]</i><i>"mats": "#e3d3b8"</i></code></div><h3><b>3</b>Describe</h3><p>Sonnet 5.6, or Haiku 5.5 for simple shapes, fills in 4,190 forms. Haiku adds 1,217 colours.</p><span class="tag">{{DESCRIBE}}</span></div>
+<div class="stop"><div class="pic two"><img src="img/line/photo.webp" alt="" loading="lazy"><img src="img/line/now.svg" alt="" loading="lazy"><span class="score">9</span></div><h3><b>4</b>Grade</h3><p>Haiku compares drawing and photo. Sonnet corrects the weak ones, twice at most.</p><span class="tag">{{GRADE}}</span></div>
+<div class="stop"><div class="pic"><img src="img/line/step.svg" alt="The left side goes on, drawn in yellow" loading="lazy"></div><h3><b>5</b>Read the manual</h3><p>GPT-6.1 Terra and GPT-6 Luna turn 1,980 PDFs into steps.</p><span class="tag">{{MANUALS}}</span></div>
+<div class="stop"><div class="pic"><img src="img/line/now.svg" alt="The finished KALLAX" loading="lazy"></div><h3><b>6</b>Build</h3><p>Drawing, 3D model and guide for 5,206 pieces, in two minutes on a laptop.</p><span class="tag none">$0</span></div>
+</div>
+<p class="lead">It all ran in one afternoon for $134.65, counting {{TRIALS}} to try out models. Describing a piece costs less than a cent, because the model writes a few lines and code does the rest.</p>
+</div></section>
+
+<section class="slide" id="graded" data-title="This is a bear, not a meerkat"><div class="sheet">
+<h2>“This is a bear, not a meerkat.”</h2>
+<p class="lead">Haiku 5.5 puts every drawing next to IKEA’s photo and scores it from 0 to 10. Roomkit knows two soft toys, a bear and a shark.</p>
+<div class="row fill" style="grid-template-columns:1.72fr 1fr;gap:52px">
+<div class="pairs">{{PAIRS}}</div>
+<div>
+<div class="histo num" role="img" aria-label="Scores of {{GRADED}} drawings, 7.0 on average">{{BARS}}</div>
+<p style="margin-top:22px;font-size:21px"><b>7.0 on average</b>, over {{GRADED}} drawings. Shelves get 8.1, dressers 8.0 and sofas 7.7. Toys get 4.0 and grills 3.6.</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide sun" id="manuals" data-title="1,980 paper manuals"><div class="sheet">
+<h2>1,980 paper manuals, read for {{MANUALS_ROUND}}</h2>
+<div class="row fill" style="grid-template-columns:1fr 520px">
+<div class="frame">{{L_MANUAL}}</div>
+<ul class="plain">
+<li><h3>15 pages to a picture</h3><p class="small">31,481 pages became 3,082 contact sheets. Pages full of safety text in 30 languages stay out.</p></li>
+<li><h3>The parts are already known</h3><p class="small">The model gets our list of panels, legs and drawers and says in which step each one appears, with the screws and their article numbers.</p></li>
+<li><h3>Nothing left over</h3><p class="small">A script checks that every part turns up in exactly one step. 4,352 products have a guide now, 84,053 steps in all, and each step links to the page it came from.</p></li>
+<li><h3>21 minutes</h3><p class="small">36 products at a time.</p></li>
+</ul>
+</div>
+</div></section>
+
+<section class="slide" id="groups" data-title="Furniture arrives in groups"><div class="sheet">
+<div class="row fill" style="grid-template-columns:940px 1fr">
+<div class="groups"><img src="img/groups.svg" alt="A studio apartment drawn as a manual page. The sofa, table, rug and TV stand in one yellow zone, the table and chairs in a blue one, the bed and nightstand and the desk and chair in grey ones." width="940" height="614"><span style="left:66%;top:52%">Sit</span><span style="left:12.5%;top:61%">Eat</span><span style="left:44%;top:31%">Sleep</span><span style="left:80%;top:68.5%">Work</span></div>
+<div class="lead-in" style="display:flex;flex-direction:column;gap:28px">
+<h2 class="narrow">Furniture arrives in groups</h2>
+<p>A sofa brings its table, its rug and the TV across from it. Chairs go around a table. A nightstand stays with its bed.</p>
+<p>The main piece is tried in every free spot along the walls and scored. The rest of its group lines up around it. Lamps, plants and curtains come last.</p>
+<p>There is no AI in this part. It is 3,728 lines of TypeScript, and it takes two milliseconds a room.</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide bench" id="engines" data-title="Four ways to pick"><div class="sheet">
+<h2>Four ways to pick, one set of rules</h2>
+<p class="lead">Whichever engine chooses, the same rules have the last word: the essentials are there, what you do in the room is covered, and everything fits.</p>
+<table>
+<thead><tr><th>Engine</th><th>How it decides</th><th class="right nowrap">Answers in</th><th class="right nowrap">One room costs</th></tr></thead>
+<tbody>
+<tr><td><b>Instant</b></td><td class="wide">Scores style, colour, budget, reviews and what you do in the room</td><td class="right" data-is="Answers in">0.7 s</td><td class="right"><b>$0</b></td></tr>
+<tr><td class="nowrap"><b>Closest match</b></td><td class="wide">Turns your brief and every product into numbers and takes the nearest</td><td class="right" data-is="Answers in">7.1 s</td><td class="right"><b class="nowrap">under $0.0001</b></td></tr>
+<tr><td><b>Odds</b></td><td class="wide">A decision model answers yes/no and pick-one questions, each with a probability</td><td class="right" data-is="Answers in">0.7 s</td><td class="right"><b>$0.0017</b></td></tr>
+<tr><td><b>Designer</b></td><td class="wide">A language model reads the buying guide of every category it considers, then picks pieces, colours and reasons</td><td class="right" data-is="Answers in">24.9 s</td><td class="right"><b>$0.0068</b></td></tr>
+</tbody>
+</table>
+<p class="small soft">Measured through the app on December 26 and 27 with OpenAI 3 Small, GPT-6 Luna Decisions and Claude Haiku 5.5. A flagship model costs more. <a href="benchmark.html">The October benchmark</a> has ten models on 24 rooms, from before the IKEA catalog.</p>
+</div></section>
+
+<section class="slide" id="looks" data-title="Three ways to look"><div class="sheet">
+<h2>One room, three ways to look at it</h2>
+<div class="looks fill">
+<div class="look"><div class="frame"><img class="whole" src="img/drawing.webp" alt="The living room as a drawing" loading="lazy"></div><h3>Drawing</h3><p>Plain SVG. Drag, turn and swap pieces, or look at the room from another corner.</p></div>
+<div class="look"><div class="frame">{{L_ORBIT}}</div><h3>3D</h3><p>three.js. Turn a room or a whole floor, by day, at golden hour or at night.</p></div>
+<div class="look"><div class="frame">{{L_WALK}}</div><h3>Walk</h3><p>Eye height, WASD or a thumb stick. Doors and drawers open, lamps switch on.</p></div>
+</div>
+<p class="lead">All three are made from the same parts as the build guide, so they can’t disagree about what a piece looks like.</p>
+</div></section>
+
+<section class="slide sun" id="voice" data-title="Say what you want"><div class="sheet">
+<h2>Say what you want moved</h2>
+<div class="row fill" style="grid-template-columns:1fr 500px">
+<div class="frame">{{L_ASK}}</div>
+<ol class="steps-list">
+<li><h3>You talk or type</h3><p class="small">“Swap the sofa for a green loveseat and add a tall plant.”</p></li>
+<li><h3>Gemini 3.8 Flash listens</h3><p class="small">It gets your words and a list of the pieces with their positions.</p></li>
+<li><h3>It answers with actions</h3><p class="small">Eleven kinds: move, turn, add, swap, paint and so on.</p></li>
+<li><h3>Code does the moving</h3><p class="small">Under the same rules as your mouse. A request takes about 3 seconds and costs $0.0017.</p></li>
+</ol>
+</div>
+</div></section>
+
+<section class="slide sea" id="photo" data-title="A photo of a room that isn’t there"><div class="sheet">
+<div class="row fill" style="grid-template-columns:1050px 1fr;gap:44px">
+<div class="slider"><img src="img/view.jpg" alt="The 3D view of the room" loading="lazy"><div class="over"><img src="img/photo.jpg" alt="The generated photo of the same room" loading="lazy" style="position:absolute"></div>{{PINS}}<span class="grip" aria-hidden="true">↔</span><input type="range" min="0" max="100" value="46" aria-label="Compare the 3D view with the photo"></div>
+<div class="lead-in" style="display:flex;flex-direction:column;gap:26px">
+<h2 class="narrow tight">A photo of a room that isn’t there</h2>
+<ol class="steps-list small" style="gap:18px">
+<li>The 3D view fixes the camera, the walls and where things stand.</li>
+<li>IKEA’s product photos show the image model what each piece looks like.</li>
+<li>A second model compares every piece with its photo. What’s off is corrected once.</li>
+</ol>
+<p><span class="tag">9 of 9 match</span></p>
+<p class="small soft">GPT Image 2.6 Sunburst, checked by GPT-6.1 Terra. Two test photos cost $0.18 and $0.24.</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide" id="rooms" data-title="Fourteen kinds of room"><div class="sheet">
+<h2>Fourteen kinds of room</h2>
+<div class="rooms fill">{{ROOMS}}</div>
+<p class="small soft">Picked by the Instant engine from real products and placed by the layout. Nobody moved anything afterwards.</p>
+</div></section>
+
+<section class="slide bench" id="home" data-title="A home you can send"><div class="sheet">
+<div class="row fill" style="grid-template-columns:1fr 340px;gap:64px">
+<div style="display:flex;flex-direction:column;gap:30px">
+<h2>From one room to a home you can send</h2>
+<div class="frame" style="background:var(--bench);border:0"><img src="img/floor.webp" alt="A flat with a living room, kitchen, bedroom, bathroom and study, seen from above in 3D" width="1600" height="880" loading="lazy" style="max-height:420px;object-fit:contain"></div>
+<div class="row" style="grid-template-columns:repeat(3,1fr);gap:36px;align-items:start">
+<div><h3>Floors and gardens</h3><p class="small">Up to 12 floors, from basement to attic, with balconies and gardens.</p></div>
+<div><h3>Prices in 28 countries</h3><p class="small">One shopping list for the whole home, with article numbers.</p></div>
+<div><h3>A link that opens in 3D</h3><p class="small">Whoever gets it can walk in, on a phone too.</p></div>
+</div>
+</div>
+<div class="frame" style="border-radius:38px;border-width:7px;justify-self:center;max-width:340px">{{L_PHONE}}</div>
+</div>
+</div></section>
+
+<section class="slide" id="checks" data-title="Nobody can look at 840 rooms"><div class="sheet">
+<h2>Nobody can look at 840 rooms</h2>
+<p class="lead">So scripts do, on every test run. They measure what an eye would catch: things that overlap, block a door, stick out of the room or float.</p>
+<div class="checks fill" style="align-content:center">
+<div class="check"><strong>840</strong><h3>random rooms</h3><p>None had two pieces in one spot, a blocked door or a floating lamp. 77 of 7,560 pieces found no place.</p></div>
+<div class="check"><strong>71,530</strong><h3>random edits</h3><p>Add, remove, swap, drag, turn, resize. After each one the room, the shopping list and the save have to agree. Every test run does 4,800.</p></div>
+<div class="check"><strong>4,352</strong><h3>build guides</h3><p>Every part of every piece appears exactly once. Nothing is left over on the floor.</p></div>
+<div class="check"><strong>40</strong><h3>browser tests</h3><p>Signing up, building, walking, sharing. One of them uses two thumbs on a phone.</p></div>
+</div>
+</div></section>
+
+<section class="slide" id="reviewer" data-title="Sent back 19 times"><div class="sheet">
+<h2>A second agent sent it back {{BACK}} times out of {{REVIEWS}}</h2>
+<div class="row fill" style="grid-template-columns:1fr 540px;gap:64px">
+<div class="rounds">{{STAMPS}}</div>
+<div style="display:flex;flex-direction:column;gap:26px">
+<p>When the first agent says it’s done, a second one that hasn’t seen the work reads the code, runs the checks and answers pass or fail. The first gets five tries.</p>
+<p class="quote">“Walking and looking at the same time is broken on phones.”</p>
+<p class="quote">“After the 31st distinct product every saveHome returns ‘Invalid home’.”</p>
+<p>All {{REVIEWS}} reviews together come to {{REVIEWCOST}} at API prices.</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide" id="broke-october" data-title="What broke in October"><div class="sheet">
+<h2>What broke in October</h2>
+<div class="broke fill">
+<article><h3>The sofa looked past the TV</h3><p>Both stood against a wall, at a right angle.</p><p>The TV goes first now and the sofa faces it.</p></article>
+<article><h3>Somebody else’s measurements</h3><p>Loading 12 product pages at a time gave some pieces the size of another.</p><p>Four at a time.</p></article>
+<article><h3>A 500 on the live site</h3><p>Next.js 16.4 crashed in the adapter that runs it on Workers.</p><p>Pinned to 16.3.8 until that was fixed.</p></article>
+<article><h3>No Postgres there</h3><p>The host allows no raw connections, so the database couldn’t be reached.</p><p>Moved to the host’s own SQLite.</p></article>
+<article><h3>Doors behind their shelves</h3><p>Parts were sorted by the box around them, which goes wrong at an angle.</p><p>Compare the real outlines.</p></article>
+<article><h3>A plastic chair made of wood</h3><p>TOBIAS lists no materials, and neither did 1,287 other products.</p><p>In December the photo settled it.</p></article>
+</div>
+</div></section>
+
+<section class="slide" id="broke-december" data-title="What broke in November and December"><div class="sheet">
+<h2>What broke in November and December</h2>
+<div class="broke fill">
+<article><h3>The database went away</h3><p>On November 14 every database at the host stopped answering.</p><p>Pages load without one now.</p></article>
+<article><h3>One second of CPU</h3><p>That’s what a request gets. Drawing a link preview on the server took longer.</p><p>Your browser draws it, the server only keeps it.</p></article>
+<article><h3>Fine here, empty there</h3><p>Live, each route runs on its own. The one for prices found no products, so prices outside the US stayed blank.</p><p>A lint rule forbids that import.</p></article>
+<article><h3>Two thumbs</h3><p>Walk with one, look with the other, and the view jumped between them.</p><p>Each finger keeps its own job.</p></article>
+<article><h3>Product number 31</h3><p>A room holds 30. Swapping the built-in fridge made it 31, and nothing saved any more.</p><p>Every edit passes the same check.</p></article>
+<article><h3>Arrow keys behind the manual</h3><p>Turning a page also pushed the sofa behind it. Backspace deleted it.</p><p>An open guide keeps its keys.</p></article>
+</div>
+</div></section>
+
+<section class="slide bench" id="how" data-title="How it fits together"><div class="sheet">
+<h2>How it fits together</h2>
+<div class="lanes fill">
+<div class="lane"><h3>Done once <span>scripts on a laptop, $134.65 in models</span></h3><div class="chain">
+<div><b>ikea.com</b>Photos, sizes, materials, manuals as PDF</div>
+<div><b>A form</b>A vision model fills one in for each design</div>
+<div><b>A grade</b>Drawing next to photo. Below 8, try again</div>
+<div><b>Steps</b>Each part gets its place in the manual</div>
+<div class="out"><b>5,206 pieces</b>and 4,352 guides, as plain files</div>
+</div></div>
+<div class="lane"><h3>Every time you build <span>Next.js 16 on Workers, SQLite, your own LLM Gateway key</span></h3><div class="chain">
+<div><b>Five questions</b>Room, style, colours, use, size and budget</div>
+<div><b>An engine picks</b>One of four, then the rules</div>
+<div><b>The layout places</b>In groups, to the centimetre</div>
+<div><b>You change it</b>By hand, or by asking</div>
+<div class="out"><b>Drawing, 3D, list</b>and a photo if you want one</div>
+</div></div>
+</div>
+<p><a class="pill" href="architecture.html">Every part explained</a></p>
+</div></section>
+
+<section class="slide sea" id="bill" data-title="The bill"><div class="sheet">
+<div class="row till fill">
+<div class="receipt num">
+<header>roomkit</header>
+<p class="mid">October 10 to December 27, 2026</p>
+<dl>
+<dt class="sum">Agents, building</dt><dd class="sum">{{TIME}}</dd>
+{{RECEIPT}}
+<dt class="sum">Second agent, {{REVIEWS}} reviews</dt><dd>{{REVIEWCOST}}</dd>
+<dt class="cut"></dt>
+<dt class="sum">Models for the catalog</dt><dd></dd>
+<dt>&nbsp;Describing 5,407 pieces</dt><dd>{{DESCRIBE}}</dd>
+<dt>&nbsp;Grading the drawings</dt><dd>{{GRADE}}</dd>
+<dt>&nbsp;Reading 1,980 manuals</dt><dd>{{MANUALS}}</dd>
+<dt>&nbsp;Trying out models</dt><dd>{{TRIALS}}</dd>
+<dt>Testing photos and voice</dt><dd>{{APP}}</dd>
+<dt>October benchmark</dt><dd>{{BENCH}}</dd>
+<dt class="cut"></dt>
+<dt class="big">Total</dt><dd class="big">{{TOTAL}}</dd>
+<dt>Claude subscription</dt><dd>{{AGENTS}}</dd>
+<dt>LLM Gateway credits</dt><dd>{{GATEWAY}}</dd>
+</dl>
+<div class="bars" aria-hidden="true"></div>
+</div>
+<div class="side">
+<h2>The bill</h2>
+<p class="lead">Every token at list price.</p>
+<p>The agents ran on a Claude subscription, so their {{AGENTS}} was never charged by the token. LLM Gateway charged the other {{GATEWAY}}.</p>
+<p>It leaves out the subscription itself, my own time, and testing the app in October and November, on keys that are long gone.</p>
+<p class="small soft">Counted from Empryo’s logs by <a href="https://github.com/smakosh/roomkit-build-story/blob/main/scripts/count.py">a script you can read</a>, up to December 27, 07:00. This version of the slides is not in it.</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide" id="tokens" data-title="99 of 100 tokens"><div class="sheet">
+<h2>99 of every 100 tokens had been read before</h2>
+<div class="row fill" style="grid-template-columns:610px 1fr;gap:96px">
+<div class="hundred" role="img" aria-label="One hundred squares, one of them yellow">{{HUNDRED}}</div>
+<div style="display:flex;flex-direction:column;gap:26px">
+<p>An agent sends the whole conversation along with every step. After a few hours that is about 400,000 tokens, more than 3,000 times over.</p>
+<p>What was sent before comes from the cache, at a twentieth of the price. The yellow square is what was new.</p>
+<table><tbody>
+<tr><td>The agents’ work, with the cache</td><td class="right"><b>{{AGENTCOST}}</b></td></tr>
+<tr><td>The same work without it</td><td class="right"><b>{{NOCACHE}}</b></td></tr>
+</tbody></table>
+<p class="small soft">Opus 5.5 and 5.6 for most of it, Fable 5.1 and 5.2 for whole homes, part of the build guides and voice.</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide sun" id="source" data-title="Yours to take apart"><div class="sheet">
+<h2>Yours to take apart</h2>
+<div class="row fill" style="grid-template-columns:1fr 1fr;gap:80px">
+<div style="display:flex;flex-direction:column;gap:26px">
+<p class="lead">Roomkit has been on GitHub under the MIT license since December 27: the furniture engine, the layout, the 3D rooms, the build guides and the scripts that make them.</p>
+<p>On the live site you add your own LLM Gateway key after signing up. It is stored encrypted and never goes back to a browser.</p>
+<p><a class="pill" href="https://github.com/smakosh/roomkit">github.com/smakosh/roomkit</a></p>
+</div>
+<div>
+<table>
+<thead><tr><th>What one costs, on your key</th><th class="right"></th></tr></thead>
+<tbody>
+<tr><td>Instant rooms, 3D, build guides, shopping list</td><td class="right"><b>$0</b></td></tr>
+<tr><td>A request by voice or text</td><td class="right"><b>$0.0017</b></td></tr>
+<tr><td>A room by the Designer, with Haiku 5.5</td><td class="right"><b>$0.0068</b></td></tr>
+<tr><td>A photo, checked and corrected</td><td class="right"><b class="nowrap">about $0.20</b></td></tr>
+</tbody>
+</table>
+<p class="small" style="margin-top:26px">Want to help? <code>npm run ikea:worst</code> lists the drawings that look least like their photo. The meerkat is waiting.</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide sea end" id="end" data-title="Now build a room"><div class="sheet" style="justify-content:center;gap:56px">
+<h1>Now build a room</h1>
+<div class="links">
+<a class="first" href="https://roomkit-206.meetploy.app"><b>Try Roomkit</b>With your own LLM Gateway key</a>
+<a href="https://smakosh.com/blog/what-roomkit-cost"><b>The story behind it</b>What it cost and how it works, on my blog</a>
+<a href="https://github.com/smakosh/roomkit"><b>The code</b>MIT, contributions welcome</a>
+<a href="architecture.html"><b>How it works</b>Every part, with the files behind it</a>
+<a href="benchmark.html"><b>Model benchmark</b>10 models, 24 rooms, October 12</a>
+<a href="https://roomkit-206.meetploy.app/h/my-home-bw4bw7"><b>Walk through a home</b>One that somebody shared</a>
+</div>
+<p class="small soft">Roomkit is a fan project and is not affiliated with or endorsed by Inter IKEA Systems B.V. Product names, photos and manuals are theirs.</p>
+</div></section>
+
+</main>
+
+<nav class="tape" aria-label="Slides"><button class="tool" type="button" data-open aria-keyshortcuts="o">Contents</button><ol></ol><button class="tool" type="button" data-go="-1" aria-label="Previous slide">←</button><button class="tool" type="button" data-go="1" aria-label="Next slide">→</button></nav>
+<div id="tip" aria-hidden="true"></div>
+<button id="more" class="icon-button" type="button" data-open aria-label="Contents">≡</button>
+<dialog id="contents" aria-labelledby="contents-title"><form method="dialog"><h2 id="contents-title">Contents</h2><button class="icon-button" aria-label="Close">✕</button></form><ol></ol></dialog>
+<script type="module" src="figures/form.js"></script>
+<script type="module" src="deck.js"></script>
+</body>
+</html>

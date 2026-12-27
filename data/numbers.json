@@ -1,0 +1,270 @@
+{
+  "until": "2026-12-27T07:00",
+  "typedMessages": 81,
+  "sessions": 9,
+  "days": 11,
+  "agent": {
+    "agentMinutes": 1757.2,
+    "modelMinutes": 595.8,
+    "toolCalls": 4824,
+    "tokensIn": 1408016406,
+    "tokensCached": 1394670293,
+    "tokensOut": 4000807,
+    "cost": 539.04,
+    "costWithoutCache": 7462.77
+  },
+  "phases": [
+    {
+      "day": "Oct 10",
+      "label": "First version, prompt to reviewed",
+      "models": [
+        "Claude Opus 5.5"
+      ],
+      "agentMinutes": 41.3,
+      "modelMinutes": 26.0,
+      "toolCalls": 258,
+      "tokensIn": 41825987,
+      "tokensCached": 41410074,
+      "tokensOut": 187936,
+      "cost": 15.37,
+      "costWithoutCache": 171.06
+    },
+    {
+      "day": "Oct 10",
+      "label": "Online, first demo, first slides",
+      "models": [
+        "Claude Opus 5.5"
+      ],
+      "agentMinutes": 33.7,
+      "modelMinutes": 11.4,
+      "toolCalls": 224,
+      "tokensIn": 81863715,
+      "tokensCached": 81113767,
+      "tokensOut": 86210,
+      "cost": 23.94,
+      "costWithoutCache": 329.18
+    },
+    {
+      "day": "Oct 12",
+      "label": "Category guides, decision models, benchmark",
+      "models": [
+        "Claude Opus 5.5"
+      ],
+      "agentMinutes": 90.5,
+      "modelMinutes": 28.2,
+      "toolCalls": 309,
+      "tokensIn": 76682059,
+      "tokensCached": 76141422,
+      "tokensOut": 205629,
+      "cost": 23.66,
+      "costWithoutCache": 310.84
+    },
+    {
+      "day": "Oct 14",
+      "label": "IKEA catalog, 12 rooms, dragging",
+      "models": [
+        "Claude Opus 5.5"
+      ],
+      "agentMinutes": 64.4,
+      "modelMinutes": 19.8,
+      "toolCalls": 192,
+      "tokensIn": 41319927,
+      "tokensCached": 40659876,
+      "tokensOut": 142439,
+      "cost": 16.26,
+      "costWithoutCache": 168.13
+    },
+    {
+      "day": "Oct 16",
+      "label": "First ad, fixes for the live site",
+      "models": [
+        "Claude Opus 5.5"
+      ],
+      "agentMinutes": 58.6,
+      "modelMinutes": 22.5,
+      "toolCalls": 185,
+      "tokensIn": 30899634,
+      "tokensCached": 30559513,
+      "tokensOut": 127628,
+      "cost": 11.38,
+      "costWithoutCache": 126.15
+    },
+    {
+      "day": "Oct 18",
+      "label": "Whole homes, 28 countries, accounts, sharing",
+      "models": [
+        "Claude Fable 5.1"
+      ],
+      "agentMinutes": 82.9,
+      "modelMinutes": 49.9,
+      "toolCalls": 316,
+      "tokensIn": 101578349,
+      "tokensCached": 99594557,
+      "tokensOut": 198866,
+      "cost": 74.51,
+      "costWithoutCache": 1025.73
+    },
+    {
+      "day": "Oct 19 to 20",
+      "label": "New database, CI, one outage",
+      "models": [
+        "Claude Fable 5.1"
+      ],
+      "agentMinutes": 119.4,
+      "modelMinutes": 54.4,
+      "toolCalls": 422,
+      "tokensIn": 62410468,
+      "tokensCached": 61650298,
+      "tokensOut": 158965,
+      "cost": 38.56,
+      "costWithoutCache": 632.05
+    },
+    {
+      "day": "Oct 24",
+      "label": "Build guides in 3D",
+      "models": [
+        "Claude Fable 5.1",
+        "Claude Opus 5.5"
+      ],
+      "agentMinutes": 87.8,
+      "modelMinutes": 58.0,
+      "toolCalls": 315,
+      "tokensIn": 113712624,
+      "tokensCached": 112731387,
+      "tokensOut": 301408,
+      "cost": 50.48,
+      "costWithoutCache": 854.76
+    },
+    {
+      "day": "Nov 14",
+      "label": "Talking to the room, one more outage",
+      "models": [
+        "Claude Fable 5.2"
+      ],
+      "agentMinutes": 242.6,
+      "modelMinutes": 45.0,
+      "toolCalls": 322,
+      "tokensIn": 89577135,
+      "tokensCached": 89107343,
+      "tokensOut": 191504,
+      "cost": 32.99,
+      "costWithoutCache": 724.28
+    },
+    {
+      "day": "Dec 26",
+      "label": "Everything rebuilt, 3D, the film",
+      "models": [
+        "Claude Opus 5.6"
+      ],
+      "agentMinutes": 347.1,
+      "modelMinutes": 143.3,
+      "toolCalls": 1035,
+      "tokensIn": 331529867,
+      "tokensCached": 328161722,
+      "tokensOut": 1241469,
+      "cost": 117.4,
+      "costWithoutCache": 1350.95
+    },
+    {
+      "day": "Dec 26 to 27",
+      "label": "Review rounds, open source",
+      "models": [
+        "Claude Opus 5.6"
+      ],
+      "agentMinutes": 588.9,
+      "modelMinutes": 137.2,
+      "toolCalls": 1246,
+      "tokensIn": 436616641,
+      "tokensCached": 433540334,
+      "tokensOut": 1158753,
+      "cost": 134.49,
+      "costWithoutCache": 1769.64
+    }
+  ],
+  "reviewer": {
+    "reviews": 27,
+    "sentBack": 19,
+    "verdicts": {
+      "Oct 10": [
+        0,
+        1
+      ],
+      "Oct 12": [
+        1,
+        1
+      ],
+      "Oct 14": [
+        1
+      ],
+      "Oct 16": [
+        0,
+        1
+      ],
+      "Oct 18": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "Oct 24": [
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      "Nov 14": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "Dec 26": [
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "minutes": 73.0,
+    "tokens": 24649294,
+    "cost": 36.6
+  },
+  "gateway": {
+    "total": 149.7,
+    "parts": {
+      "describe": {
+        "cost": 32.65,
+        "tokens": 20020000,
+        "what": "5,407 products described from photo and measurements"
+      },
+      "grade": {
+        "cost": 36.24,
+        "tokens": 22730000,
+        "what": "3,743 drawings graded against the photo, the weak ones corrected"
+      },
+      "manuals": {
+        "cost": 58.73,
+        "tokens": 34760000,
+        "what": "1,980 manuals turned into steps, 1,889 of them for products in the app"
+      },
+      "trials": {
+        "cost": 7.03,
+        "tokens": 3930000,
+        "what": "comparing models, first samples"
+      },
+      "app": {
+        "cost": 3.36,
+        "what": "photos, voice and engines while testing the app"
+      },
+      "benchmark": {
+        "cost": 11.69,
+        "what": "the October benchmark, 10 models and 24 rooms"
+      }
+    }
+  },
+  "total": 725.34
+}

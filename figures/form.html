@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The form behind every Roomkit piece</title>
+<meta name="description" content="A vision model fills in this form for each IKEA product. Roomkit turns it into furniture. Change it and see.">
+<link rel="canonical" href="https://smakosh.github.io/roomkit-build-story/figures/form.html">
+<link rel="stylesheet" href="../kit.css">
+<style>
+html, body { height: 100%; }
+body { display: flex; }
+.form { flex: 1; min-width: 0; min-height: 0; border: 0; border-radius: 0; }
+.form.narrow { grid-template-rows: auto minmax(0, 1fr) auto auto 148px; }
+.form.narrow .form-view { height: auto; }
+.form.narrow .form-tabs { padding: 8px 12px; }
+.form.narrow .form-json { padding: 8px 14px 12px; font-size: 12.5px; }
+.form.narrow .form-knobs { gap: 4px 14px; padding: 6px 12px 10px; }
+.form.narrow .form-facts { padding: 8px 12px 0; font-size: 13px; }
+</style>
+</head>
+<body>
+<main data-form></main>
+<script type="module" src="form.js"></script>
+</body>
+</html>
